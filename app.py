@@ -51,7 +51,7 @@ def index():
         
     except Exception as e:
         # ¿Por qué y para qué?: Registramos cualquier fallo en consola sin derribar la carga de la página principal (código defensivo).
-        print(f"Error cargando puntos de interés en el Home: {e}")
+        app.logger.exception(f"Error cargando puntos de interés en el Home: {e}")
     finally:
         # ¿Por qué y para qué?: Liberamos el cursor y devolvemos la conexión al sistema para evitar fugas de memoria o bloqueos en PostgreSQL.
         if cursor: cursor.close()

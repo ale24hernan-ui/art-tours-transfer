@@ -1,30 +1,52 @@
-# Importamos la librería del sistema operativo para leer variables.
-# ¿Por qué y para qué?: Necesitamos extraer las credenciales de forma segura desde el entorno del servidor o el archivo .env, sin escribirlas directamente en el código.
+# ¿Por qué y para qué?: Importamos 'os' para leer la variable de entorno DATABASE_URL de forma segura sin exponer credenciales en GitHub.
 import os
-
-# Importamos el adaptador de PostgreSQL para Python.
-# ¿Por qué y para qué?: Es el motor binario (driver) que traduce las instrucciones de Python a un lenguaje que la base de datos PostgreSQL pueda entender y ejecutar.
+# ¿Por qué y para qué?: Importamos 'urllib.parse' para inspeccionar y limpiar parámetros de la cadena URI (como channel_binding) si la librería libpq no los soporta.
+from urllib.parse import urlparse, parse_qsl, urlencode, urlunparse
+# ¿Por qué y para qué?: Importamos 'psycopg2' como driver binario oficial para comunicar Python con PostgreSQL en Neon.
 import psycopg2
-
-# Importamos el cargador de variables de entorno.
-# ¿Por qué y para qué?: En tu entorno local, fuerza a Python a leer el archivo oculto '.env' y cargar sus valores a la memoria RAM antes de intentar la conexión.
+# ¿Por qué y para qué?: Importamos 'load_dotenv' para cargar el archivo oculto '.env' en memoria cuando ejecutas el proyecto en entorno local.
 from dotenv import load_dotenv
 
-# Ejecutamos la carga de variables.
-# ¿Por qué y para qué?: Garantiza que las credenciales estén disponibles inmediatamente cuando la función de conexión sea invocada por app.py.
+# ¿Por qué y para qué?: Ejecutamos la carga del '.env' al importar el módulo para asegurar disponibilidad inmediata de credenciales en desarrollo local.
 load_dotenv()
 
+
+# ¿Por qué y para qué?: Función auxiliar que elimina un parámetro específico de la query string de PostgreSQL sin alterar usuario, contraseña ni host.
+def _remover_parametro_uri(uri, parametro_objetivo):
+    # ¿Por qué y para qué?: Descomponemos la URI en sus 6 componentes estándar (scheme, netloc, path, params, query, fragment).
+    partes = urlparse(uri)
+    # ¿Por qué y para qué?: Filtramos los pares clave-valor de la query descartando únicamente el parámetro conflictivo.
+    parametros_filtrados = [
+        (clave, valor)
+        for clave, valor in parse_qsl(partes.query, keep_blank_values=True)
+        if clave.lower() != parametro_objetivo.lower()
+    ]
+    # ¿Por qué y para qué?: Reconstruimos la cadena de parámetros limpia en formato URL estándar.
+    nueva_query = urlencode(parametros_filtrados)
+    # ¿Por qué y para qué?: Reensamblamos y devolvemos la URI completa preservando SSL y credenciales intactas.
+    return urlunparse((partes.scheme, partes.netloc, partes.path, partes.params, nueva_query, partes.fragment))
+
+
+# ¿Por qué y para qué?: Función principal que entrega una conexión activa hacia Neon con validación defensiva y tolerancia a versiones de libpq.
 def obtener_conexion_db():
-    # Extraemos la cadena de conexión (URI) del entorno.
-    # ¿Por qué y para qué?: Al usar una URI (ej. postgresql://usuario:password@host/dbname), centralizamos host, puerto, usuario y contraseña en una sola variable dinámica, facilitando el cambio entre tu entorno local y el servidor de Render.
-    database_url = os.environ.get("DATABASE_URL")
-    
-    # Validamos defensivamente la existencia de la credencial.
-    # ¿Por qué y para qué?: Si olvidaste configurar el .env o Render pierde la variable, el servidor arrojará un error claro e intencional (ValueError) en lugar de colapsar con un fallo críptico de psycopg2.
+    # ¿Por qué y para qué?: Obtenemos la cadena de conexión desde las variables de entorno del sistema o Render y eliminamos espacios accidentales al inicio/fin.
+    database_url = (os.environ.get("DATABASE_URL") or "").strip()
+
+    # ¿Por qué y para qué?: Detenemos el flujo con un mensaje explícito si falta la credencial, evitando errores crípticos de psycopg2.
     if not database_url:
         raise ValueError("Fallo Crítico: La variable de entorno DATABASE_URL no está configurada.")
-        
-    # Abrimos y retornamos la conexión física a PostgreSQL.
-    # ¿Por qué y para qué?: Crea el "túnel" de red (socket) a través del cual app.py enviará las sentencias SQL (INSERT, UPDATE, SELECT). Esta conexión se mantendrá abierta solo durante la transacción y se cerrará en el bloque 'finally' de app.py.
-    conexion = psycopg2.connect(database_url)
-    return conexion
+
+    # ¿Por qué y para qué?: Normalizamos el prefijo antiguo 'postgres://' a 'postgresql://' para mantener compatibilidad estricta con drivers modernos.
+    if database_url.startswith("postgres://"):
+        database_url = database_url.replace("postgres://", "postgresql://", 1)
+
+    try:
+        # ¿Por qué y para qué?: Intentamos conectar con la URI completa (respetando sslmode=require y channel_binding=require) y un timeout de 10s para no congelar el worker.
+        return psycopg2.connect(database_url, connect_timeout=10)
+    except psycopg2.OperationalError as err:
+        # ¿Por qué y para qué?: Si la versión de libpq en Render o local rechaza 'channel_binding', reintentamos manteniendo cifrado SSL obligatorio sin ese parámetro.
+        if "channel_binding" in str(err).lower() and "channel_binding" in database_url.lower():
+            uri_compatible = _remover_parametro_uri(database_url, "channel_binding")
+            return psycopg2.connect(uri_compatible, connect_timeout=10)
+        # ¿Por qué y para qué?: Si el error operativo es de red, credenciales o firewall, propagamos la excepción real para diagnosticarla en logs.
+        raise
