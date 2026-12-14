@@ -1,197 +1,560 @@
 <!DOCTYPE html>
 <html lang="es">
-<head> 
+<head>
+    <!-- ¿Por qué y para qué?: Codificación UTF-8, viewport responsivo y metadatos SEO locales para posicionamiento en Cancún y Riviera Maya. -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ART-TOURS TRANSFER | Transporte Privado en Cancún</title>
-    
+    <meta name="description" content="ART-TOURS TRANSFER: Transporte privado en Cancún y Riviera Maya. Traslados Aeropuerto-Hotel, tours privados y vans para grupos con atención inmediata por WhatsApp.">
+    <title>ART-TOURS TRANSFER | Transporte Privado en Cancún y Riviera Maya</title>
+
+    <!-- ¿Por qué y para qué?: Cargamos íconos FontAwesome 6 y tipografía corporativa Montserrat. -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
-    <!-- Mantenemos la versión CSS intacta ya que tu styles.css no requirió modificaciones estructurales para esto -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=1.5">
+    <!-- ¿Por qué y para qué?: Subimos la versión a v=2.2 para forzar la descarga del styles.css corregido sin barra de scroll y con marca destacada. -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=2.2">
 </head>
 
-<body> 
-    <header> 
-        <a href="/" class="logo-container">
-            <img src="{{ url_for('static', filename='images/logo-transfers.png') }}" alt="Logotipo ART-TOURS TRANSFER" class="logo-img">
-        </a> 
-        <nav> 
-            <a href="#servicios">Nuestros Servicios</a> 
-            <a href="#flota">Nuestra Flota</a> 
-            <a href="#contacto">Contacto</a> 
-        </nav> 
-    </header> 
-
-    <section id="hero"> 
-        <h1>Reserva tu Traslado en Cancún</h1>
-        <p>Viaje seguro, privado y sin demoras hacia tu hotel.</p>
-
-        <div class="widget-reserva">
-            <form action="/reservar" method="POST" id="formulario-reserva">
-                
-                <label for="nombre"><i class="fas fa-user"></i> Nombre Completo:</label>
-                <input type="text" id="nombre" name="nombre" placeholder="Ej. Juan Pérez" required>
-                
-                <div style="display: flex; gap: 10px;">
-                    <div style="flex: 1;">
-                        <label for="pasajeros"><i class="fas fa-users"></i> Pasajeros:</label>
-                        <input type="number" id="pasajeros" name="pasajeros" min="1" max="20" value="1" required>
-                    </div>
-                    
-                    <div style="flex: 2;">
-                        <label for="vehiculo_asignado"><i class="fas fa-shuttle-van"></i> Vehículo Asignado:</label>
-                        <input type="text" id="vehiculo_asignado" name="vehiculo_asignado" readonly style="background: rgba(0, 191, 255, 0.1); color: #00bfff; font-weight: bold; border-color: #00bfff;">
-                    </div>
+<body>
+    <!-- ======================================================== -->
+    <!-- ENCABEZADO FIJO CON IDENTIDAD DE MARCA PROTAGONISTA      -->
+    <!-- ======================================================== -->
+    <header>
+        <div class="header-inner">
+            <!-- ¿Por qué y para qué?: Ancla superior izquierda con cápsula luminosa + nombre de marca para asegurar reconocimiento inmediato al abrir la página. -->
+            <a href="/" class="logo-container" aria-label="Inicio ART-TOURS TRANSFER">
+                <div class="logo-emblema">
+                    <img src="{{ url_for('static', filename='images/logo-transfers.png') }}" alt="Logotipo ART-TOURS TRANSFER" class="logo-img">
                 </div>
-
-                <label for="origen"><i class="fas fa-map-marker-alt"></i> Lugar de Inicio:</label>
-                <select id="origen" name="origen" required>
-                    <option value="" disabled selected>¿Dónde te recogemos?</option>
-                    <!-- ¿Por qué y para qué?: Bucle Jinja2. Intercepta el arreglo 'puntos_interes' extraído de PostgreSQL en app.py. -->
-                    <!-- Si mañana insertas un nuevo destino en tu BD, este bucle lo renderizará automáticamente sin que toques el HTML. -->
-                    {% if puntos_interes %}
-                        {% for punto in puntos_interes %}
-                            <option value="{{ punto }}">{{ punto }}</option>
-                        {% endfor %}
-                    {% else %}
-                        <!-- Fallback estático en caso de desconexión temporal de la BD -->
-                        <option value="Aeropuerto Cancún">Aeropuerto Cancún</option>
-                        <option value="Zona Hotelera Cancún">Zona Hotelera Cancún</option>
-                    {% endif %}
-                </select>
-
-                <label for="destino"><i class="fas fa-map-pin"></i> Destino Final:</label>
-                <select id="destino" name="destino" required>
-                    <option value="" disabled selected>¿A dónde vamos?</option>
-                    <!-- Reutilizamos exactamente el mismo motor dinámico para el destino -->
-                    {% if puntos_interes %}
-                        {% for punto in puntos_interes %}
-                            <option value="{{ punto }}">{{ punto }}</option>
-                        {% endfor %}
-                    {% else %}
-                        <option value="Zona Hotelera Cancún">Zona Hotelera Cancún</option>
-                        <option value="Aeropuerto Cancún">Aeropuerto Cancún</option>
-                    {% endif %}
-                </select>
-
-                <div style="display: flex; gap: 10px;">
-                    <div style="flex: 1;">
-                        <label for="numero_vuelo"><i class="fas fa-plane-arrival"></i> No. Vuelo (Opcional):</label>
-                        <input type="text" id="numero_vuelo" name="numero_vuelo" placeholder="Ej. Y4 712">
-                    </div>
-                    <div style="flex: 1;">
-                        <label for="cupon"><i class="fas fa-ticket-alt"></i> Cupón (Opcional):</label>
-                        <input type="text" id="cupon" name="cupon" placeholder="Código">
-                    </div>
+                <div class="brand-text">
+                    <span class="brand-name">ART-TOURS <span>TRANSFER</span></span>
+                    <span class="brand-tagline">Cancún &amp; Riviera Maya</span>
                 </div>
+            </a>
 
-                <label for="fecha_hora"><i class="far fa-calendar-alt"></i> Fecha y Hora del Traslado:</label>
-                <input type="datetime-local" id="fecha_hora" name="fecha_hora" required>
-
-                <div id="contenedor-precio" style="display: none; text-align: center; padding: 15px; background: rgba(40, 167, 69, 0.1); border: 1px dashed #28a745; border-radius: 12px; margin-top: 15px;">
-                    <span style="font-size: 14px; color: #ccc;">Tarifa Estimada:</span>
-                    <strong id="precio-total" style="font-size: 24px; color: #28a745; display: block; margin-top: 5px;"></strong>
-                </div>
-
-                <button type="submit" style="margin-top: 10px;"><i class="fas fa-paper-plane"></i> Cotizar por WhatsApp</button>
-            </form>
+            <nav>
+                <a href="#flota">Flota</a>
+                <a href="#como-funciona">Cómo Funciona</a>
+                <a href="#servicios">Servicios</a>
+                <a href="#faq">Preguntas</a>
+                <a href="#hero" class="nav-cta">Cotizar Ahora</a>
+            </nav>
         </div>
-    </section> 
+    </header>
 
+    <!-- ======================================================== -->
+    <!-- HERO DE CONVERSIÓN + FORMULARIO DE RESERVA               -->
+    <!-- ======================================================== -->
+    <section id="hero">
+        <div class="hero-grid">
+            <!-- ¿Por qué y para qué?: Columna izquierda enfocada en propuesta de valor clara y argumentos de confianza para impulsar la reservación. -->
+            <div class="hero-copy">
+                <span class="hero-badge"><i class="fas fa-shield-alt"></i> ART-TOURS TRANSFER · Servicio 100% Privado</span>
+                <h1>Tu traslado privado en Cancún: <span>sin filas, sin esperas</span> y a tu ritmo</h1>
+                <p class="hero-subtitulo">
+                    Te recibimos puntualmente en el Aeropuerto de Cancún o en el lobby de tu hotel con unidades limpias, aire acondicionado y operadores locales certificados.
+                </p>
+                <ul class="hero-beneficios">
+                    <li><i class="fas fa-plane-arrival"></i> Monitoreo de vuelo en tiempo real: si se retrasa, te esperamos</li>
+                    <li><i class="fas fa-shuttle-van"></i> Vehículo exclusivo para ti y tu grupo (nunca compartido)</li>
+                    <li><i class="fab fa-whatsapp"></i> Confirmación y cotización personalizada en minutos por WhatsApp</li>
+                </ul>
+                <div class="hero-contacto-rapido">
+                    <i class="fas fa-headset"></i> ¿Tienes una ruta especial? <a href="https://wa.me/5219982156446?text=Hola,%20necesito%20cotizar%20un%20traslado%20especial" target="_blank" rel="noopener noreferrer">Escríbenos directo</a>
+                </div>
+            </div>
+
+            <!-- ¿Por qué y para qué?: Columna derecha con el widget conectado exactamente a la ruta POST /reservar de tu app.py. -->
+            <div class="widget-reserva">
+                <h2 class="widget-titulo">Cotiza tu Traslado</h2>
+                <p class="widget-subtitulo">Completa tu ruta y recibe tu confirmación directa por WhatsApp.</p>
+
+                <form action="/reservar" method="POST" id="formulario-reserva">
+                    <div>
+                        <label for="nombre"><i class="fas fa-user"></i> Nombre Completo:</label>
+                        <input type="text" id="nombre" name="nombre" placeholder="Ej. Juan Pérez" required>
+                    </div>
+
+                    <div class="form-fila-pax">
+                        <div>
+                            <label for="pasajeros"><i class="fas fa-users"></i> Pasajeros:</label>
+                            <input type="number" id="pasajeros" name="pasajeros" min="1" max="20" value="1" required>
+                        </div>
+                        <div>
+                            <label for="vehiculo_asignado"><i class="fas fa-shuttle-van"></i> Vehículo Sugerido:</label>
+                            <input type="text" id="vehiculo_asignado" name="vehiculo_asignado" class="input-vehiculo-auto" readonly>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="origen"><i class="fas fa-map-marker-alt"></i> Lugar de Inicio (Pick-up):</label>
+                        <select id="origen" name="origen" required>
+                            <option value="" disabled selected>¿Dónde te recogemos?</option>
+                            <!-- ¿Por qué y para qué?: Inyección dinámica Jinja2 desde la tabla puntos_interes en PostgreSQL. -->
+                            {% if puntos_interes %}
+                                {% for punto in puntos_interes %}
+                                    <option value="{{ punto }}">{{ punto }}</option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="Aeropuerto Cancún">Aeropuerto Cancún</option>
+                                <option value="Zona Hotelera Cancún">Zona Hotelera Cancún</option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="destino"><i class="fas fa-map-pin"></i> Destino Final:</label>
+                        <select id="destino" name="destino" required>
+                            <option value="" disabled selected>¿A dónde vamos?</option>
+                            {% if puntos_interes %}
+                                {% for punto in puntos_interes %}
+                                    <option value="{{ punto }}">{{ punto }}</option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="Zona Hotelera Cancún">Zona Hotelera Cancún</option>
+                                <option value="Aeropuerto Cancún">Aeropuerto Cancún</option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <div class="form-fila">
+                        <div>
+                            <label for="numero_vuelo"><i class="fas fa-plane"></i> No. Vuelo (Opcional):</label>
+                            <input type="text" id="numero_vuelo" name="numero_vuelo" placeholder="Ej. Y4 712">
+                        </div>
+                        <div>
+                            <label for="cupon"><i class="fas fa-ticket-alt"></i> Cupón (Opcional):</label>
+                            <input type="text" id="cupon" name="cupon" placeholder="Código">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="fecha_hora"><i class="far fa-calendar-alt"></i> Fecha y Hora del Traslado:</label>
+                        <input type="datetime-local" id="fecha_hora" name="fecha_hora" required>
+                    </div>
+
+                    <button type="submit" class="btn-reservar-cta">
+                        <i class="fab fa-whatsapp"></i> Cotizar por WhatsApp
+                    </button>
+                    <p class="widget-nota-seguridad"><i class="fas fa-lock"></i> Sin cargos por adelantado al cotizar · Atención personalizada</p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- BARRA DE CONFIANZA                                       -->
+    <!-- ======================================================== -->
+    <section class="barra-confianza" aria-label="Garantías del servicio">
+        <div class="confianza-grid">
+            <div class="confianza-item">
+                <div class="confianza-icono"><i class="fas fa-clock"></i></div>
+                <div>
+                    <h4>Puntualidad Garantizada</h4>
+                    <p>Seguimos tu vuelo en vivo para recibirte apenas salgas de terminal.</p>
+                </div>
+            </div>
+            <div class="confianza-item">
+                <div class="confianza-icono"><i class="fas fa-user-shield"></i></div>
+                <div>
+                    <h4>Seguro de Viajero</h4>
+                    <p>Todas nuestras unidades operan con cobertura vigente y permiso federal.</p>
+                </div>
+            </div>
+            <div class="confianza-item">
+                <div class="confianza-icono"><i class="fas fa-snowflake"></i></div>
+                <div>
+                    <h4>Unidades con A/C</h4>
+                    <p>Flota limpia, amplia y preparada para el calor del Caribe mexicano.</p>
+                </div>
+            </div>
+            <div class="confianza-item">
+                <div class="confianza-icono"><i class="fas fa-handshake"></i></div>
+                <div>
+                    <h4>Trato Claro y Directo</h4>
+                    <p>Tarifa acordada por vehículo desde el inicio, sin sorpresas al llegar.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- NUESTRA FLOTA: DESFILE AUTOMÁTICO INFINITO (4 VISIBLES)  -->
+    <!-- ======================================================== -->
+    <section id="flota" class="seccion-flota">
+        <div class="seccion-header">
+            <span class="seccion-etiqueta">Flota Privada</span>
+            <h2>Elige la unidad ideal para tu viaje</h2>
+            <p>Desde traslados ejecutivos hasta grupos de 20 pasajeros. Coloca el cursor o toca cualquier unidad para pausar y cotizar al instante.</p>
+        </div>
+
+        <div class="carrusel-viewport" id="carrusel-flota">
+            <div class="carrusel-track" id="carrusel-track">
+                <!-- ¿Por qué y para qué?: Grupo maestro con tus 8 unidades en formato .webp (con respaldo automático .jpg); JS clona este bloque para unir la unidad 8 con la 1 sin saltos. -->
+                <div class="carrusel-grupo" id="grupo-flota-original">
+
+                    <!-- UNIDAD 1: SEDÁN JETTA -->
+                    <article class="tarjeta-vehiculo">
+                        <div class="img-flota-container">
+                            <!-- ¿Por qué y para qué?: Carga optimizada .webp; onerror limpia el evento para evitar bucles y recurre a .jpg si existiera respaldo antiguo. -->
+                            <img src="{{ url_for('static', filename='images/jetta.webp') }}"
+                                 onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/jetta.jpg') }}';"
+                                 alt="Sedán VW Jetta" loading="lazy">
+                        </div>
+                        <div class="info-vehiculo">
+                            <h3 class="vehiculo-titulo">Sedán Privado</h3>
+                            <p class="vehiculo-subtitulo">VW Jetta o similar</p>
+                            <div class="vehiculo-specs">
+                                <span><i class="fas fa-user-friends"></i> Hasta 2</span>
+                                <span><i class="fas fa-suitcase-rolling"></i> Hasta 2</span>
+                            </div>
+                            <p class="vehiculo-desc">Ideal para viajeros solos o parejas con equipaje ligero.</p>
+                            <button type="button" class="btn-cotizar-unidad" data-pax="2">
+                                Cotizar esta unidad <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- UNIDAD 2: TOYOTA SIENNA (DESTACADA) -->
+                    <article class="tarjeta-vehiculo tarjeta-destacada">
+                        <div class="img-flota-container">
+                            <span class="badge-unidad badge-dorado">Más reservado</span>
+                            <img src="{{ url_for('static', filename='images/sienna.webp') }}"
+                                 onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/sienna.jpg') }}';"
+                                 alt="Toyota Sienna" loading="lazy">
+                        </div>
+                        <div class="info-vehiculo">
+                            <h3 class="vehiculo-titulo">Minivan Ejecutiva</h3>
+                            <p class="vehiculo-subtitulo">Toyota Sienna o similar</p>
+                            <div class="vehiculo-specs">
+                                <span><i class="fas fa-users"></i> Hasta 5</span>
+                                <span><i class="fas fa-suitcase-rolling"></i> Hasta 5</span>
+                            </div>
+                            <p class="vehiculo-desc">Comodidad superior y aire acondicionado para familias.</p>
+                            <button type="button" class="btn-cotizar-unidad" data-pax="5">
+                                Cotizar esta unidad <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- UNIDAD 3: TRANSPORTER VW -->
+                    <article class="tarjeta-vehiculo">
+                        <div class="img-flota-container">
+                            <img src="{{ url_for('static', filename='images/transporter.webp') }}"
+                                 onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/transporter.jpg') }}';"
+                                 alt="VW Transporter" loading="lazy">
+                        </div>
+                        <div class="info-vehiculo">
+                            <h3 class="vehiculo-titulo">Van Privada</h3>
+                            <p class="vehiculo-subtitulo">VW Transporter o similar</p>
+                            <div class="vehiculo-specs">
+                                <span><i class="fas fa-users"></i> Hasta 7</span>
+                                <span><i class="fas fa-suitcase-rolling"></i> Hasta 7</span>
+                            </div>
+                            <p class="vehiculo-desc">Espacio versátil para familias medianas y amigos.</p>
+                            <button type="button" class="btn-cotizar-unidad" data-pax="7">
+                                Cotizar esta unidad <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- UNIDAD 4: TOYOTA HIACE -->
+                    <article class="tarjeta-vehiculo">
+                        <div class="img-flota-container">
+                            <span class="badge-unidad badge-marino">Popular</span>
+                            <img src="{{ url_for('static', filename='images/hiace.webp') }}"
+                                 onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/hiace.jpg') }}';"
+                                 alt="Toyota Hiace" loading="lazy">
+                        </div>
+                        <div class="info-vehiculo">
+                            <h3 class="vehiculo-titulo">Van Estándar</h3>
+                            <p class="vehiculo-subtitulo">Toyota Hiace o similar</p>
+                            <div class="vehiculo-specs">
+                                <span><i class="fas fa-users"></i> Hasta 9</span>
+                                <span><i class="fas fa-suitcase-rolling"></i> Hasta 9</span>
+                            </div>
+                            <p class="vehiculo-desc">La opción favorita para grupos con equipaje completo.</p>
+                            <button type="button" class="btn-cotizar-unidad" data-pax="9">
+                                Cotizar esta unidad <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- UNIDAD 5: NISSAN URVAN -->
+                    <article class="tarjeta-vehiculo">
+                        <div class="img-flota-container">
+                            <img src="{{ url_for('static', filename='images/urvan.webp') }}"
+                                 onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/urvan.jpg') }}';"
+                                 alt="Nissan Urvan" loading="lazy">
+                        </div>
+                        <div class="info-vehiculo">
+                            <h3 class="vehiculo-titulo">Van Amplia</h3>
+                            <p class="vehiculo-subtitulo">Nissan Urvan o similar</p>
+                            <div class="vehiculo-specs">
+                                <span><i class="fas fa-users"></i> Hasta 10</span>
+                                <span><i class="fas fa-suitcase-rolling"></i> Hasta 10</span>
+                            </div>
+                            <p class="vehiculo-desc">Traslados cómodos hacia hoteles de toda la Riviera Maya.</p>
+                            <button type="button" class="btn-cotizar-unidad" data-pax="10">
+                                Cotizar esta unidad <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- UNIDAD 6: TOYOTA HIACE 2019 -->
+                    <article class="tarjeta-vehiculo">
+                        <div class="img-flota-container">
+                            <img src="{{ url_for('static', filename='images/hiace2019.webp') }}"
+                                 onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/hiace2019.jpg') }}';"
+                                 alt="Toyota Hiace 2019" loading="lazy">
+                        </div>
+                        <div class="info-vehiculo">
+                            <h3 class="vehiculo-titulo">Van Gran Capacidad</h3>
+                            <p class="vehiculo-subtitulo">Toyota Hiace 2019 o similar</p>
+                            <div class="vehiculo-specs">
+                                <span><i class="fas fa-users"></i> Hasta 12</span>
+                                <span><i class="fas fa-suitcase-rolling"></i> Hasta 12</span>
+                            </div>
+                            <p class="vehiculo-desc">Mayor amplitud interior para grupos y excursiones.</p>
+                            <button type="button" class="btn-cotizar-unidad" data-pax="12">
+                                Cotizar esta unidad <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- UNIDAD 7: JAC SUNRAY -->
+                    <article class="tarjeta-vehiculo">
+                        <div class="img-flota-container">
+                            <span class="badge-unidad badge-marino">Grupos</span>
+                            <img src="{{ url_for('static', filename='images/jac.webp') }}"
+                                 onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/jac.jpg') }}';"
+                                 alt="JAC Sunray" loading="lazy">
+                        </div>
+                        <div class="info-vehiculo">
+                            <h3 class="vehiculo-titulo">Van Grupal</h3>
+                            <p class="vehiculo-subtitulo">JAC Sunray o similar</p>
+                            <div class="vehiculo-specs">
+                                <span><i class="fas fa-users"></i> Hasta 15</span>
+                                <span><i class="fas fa-suitcase-rolling"></i> Hasta 15</span>
+                            </div>
+                            <p class="vehiculo-desc">Perfecta para viajes familiares grandes y tours privados.</p>
+                            <button type="button" class="btn-cotizar-unidad" data-pax="15">
+                                Cotizar esta unidad <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </article>
+
+                    <!-- UNIDAD 8: MERCEDES-BENZ SPRINTER -->
+                    <article class="tarjeta-vehiculo">
+                        <div class="img-flota-container">
+                            <span class="badge-unidad badge-marino">Premium</span>
+                            <img src="{{ url_for('static', filename='images/sprinter.webp') }}"
+                                 onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/sprinter.jpg') }}';"
+                                 alt="Mercedes-Benz Sprinter" loading="lazy">
+                        </div>
+                        <div class="info-vehiculo">
+                            <h3 class="vehiculo-titulo">Sprinter Ejecutiva</h3>
+                            <p class="vehiculo-subtitulo">Mercedes-Benz Sprinter o similar</p>
+                            <div class="vehiculo-specs">
+                                <span><i class="fas fa-users"></i> Hasta 20</span>
+                                <span><i class="fas fa-suitcase-rolling"></i> Hasta 20</span>
+                            </div>
+                            <p class="vehiculo-desc">Bodas, congresos y grupos grandes viajando juntos.</p>
+                            <button type="button" class="btn-cotizar-unidad" data-pax="20">
+                                Cotizar esta unidad <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- CÓMO FUNCIONA (3 PASOS CLAROS)                           -->
+    <!-- ======================================================== -->
+    <section id="como-funciona" class="seccion-pasos">
+        <div class="container">
+            <div class="seccion-header">
+                <span class="seccion-etiqueta">Proceso Simple</span>
+                <h2>Reserva tu unidad en 3 pasos</h2>
+                <p>Sin formularios eternos ni pagos confusos. Diseñamos una experiencia directa desde que cotizas hasta que llegas a tu destino.</p>
+            </div>
+
+            <div class="pasos-grid">
+                <div class="paso-card">
+                    <div class="paso-numero">01</div>
+                    <h3>Llena tu ruta en 1 minuto</h3>
+                    <p>Selecciona origen, destino, fecha y número de pasajeros en el cotizador superior para asignar la unidad adecuada.</p>
+                </div>
+                <div class="paso-card">
+                    <div class="paso-numero">02</div>
+                    <h3>Confirma por WhatsApp</h3>
+                    <p>Recibes tu tarifa clara por vehículo, resuelves dudas al momento y bloqueamos tu horario con folio de reserva.</p>
+                </div>
+                <div class="paso-card">
+                    <div class="paso-numero">03</div>
+                    <h3>Bienvenida VIP a tu llegada</h3>
+                    <p>Tu chofer te espera en la terminal o lobby de tu hotel para llevarte directo, seguro y sin escalas innecesarias.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SERVICIOS Y DESTINOS CUBIERTOS                           -->
+    <!-- ======================================================== -->
     <section id="servicios">
-        <h2>Nuestros Servicios de Traslado</h2>
-        <div class="contenedor-tarjetas">
-            <div class="tarjeta-servicio">
-                <h3>✈️ Aeropuerto ↔ Hotel</h3>
-                <p>Servicio directo, privado y sin esperas. Te recibimos en la terminal y te llevamos seguro a tu destino.</p>
+        <div class="container">
+            <div class="seccion-header">
+                <span class="seccion-etiqueta">Nuestros Servicios</span>
+                <h2>Más que un traslado, tu aliado en el Caribe</h2>
+                <p>Nos adaptamos al itinerario de parejas, familias, ejecutivos y organizadores de eventos en toda la Riviera Maya.</p>
             </div>
-            <div class="tarjeta-servicio">
-                <h3>🗿 Tours y Ruinas</h3>
-                <p>Descubre Tulum, Chichén Itzá o Cobá. Viajes de ida y vuelta con chofer a tu disposición.</p>
+
+            <div class="contenedor-tarjetas">
+                <div class="tarjeta-servicio">
+                    <div class="servicio-icono"><i class="fas fa-plane-departure"></i></div>
+                    <h3>Aeropuerto ↔ Hotel</h3>
+                    <p>Traslado puerta a puerta desde el Aeropuerto Internacional de Cancún hacia tu resort, Airbnb o muelle de ferry, sin esperar a otros pasajeros.</p>
+                    <a href="#hero" class="btn-servicio-link">Cotizar traslado <i class="fas fa-arrow-right"></i></a>
+                </div>
+
+                <div class="tarjeta-servicio">
+                    <div class="servicio-icono"><i class="fas fa-compass"></i></div>
+                    <h3>Tours Privados a tu Ritmo</h3>
+                    <p>Explora Tulum, Chichén Itzá, Cobá, cenotes o parques temáticos con chofer a tu disposición. Tú decides a qué hora salir y cuánto tiempo disfrutar.</p>
+                    <a href="#hero" class="btn-servicio-link">Planear mi tour <i class="fas fa-arrow-right"></i></a>
+                </div>
+
+                <div class="tarjeta-servicio">
+                    <div class="servicio-icono"><i class="fas fa-glass-cheers"></i></div>
+                    <h3>Bodas, Grupos y Ejecutivos</h3>
+                    <p>Logística coordinada para invitados, congresos y viajes corporativos con camionetas amplias y soporte continuo durante todo el evento.</p>
+                    <a href="#hero" class="btn-servicio-link">Solicitar logística <i class="fas fa-arrow-right"></i></a>
+                </div>
             </div>
-            <div class="tarjeta-servicio">
-                <h3>🎉 Eventos Especiales</h3>
-                <p>Bodas, congresos o grupos grandes. Coordinamos la logística para que todos lleguen a tiempo.</p>
+
+            <!-- ¿Por qué y para qué?: Chips interactivos que buscan coincidencia en el selector Destino del formulario y suben al visitante automáticamente. -->
+            <div class="destinos-bloque">
+                <h3>Zonas que cubrimos todos los días</h3>
+                <div class="destinos-chips">
+                    <button type="button" class="chip-destino" data-destino="Zona Hotelera">Zona Hotelera Cancún</button>
+                    <button type="button" class="chip-destino" data-destino="Costa Mujeres">Costa Mujeres</button>
+                    <button type="button" class="chip-destino" data-destino="Puerto Morelos">Puerto Morelos</button>
+                    <button type="button" class="chip-destino" data-destino="Playa del Carmen">Playa del Carmen</button>
+                    <button type="button" class="chip-destino" data-destino="Puerto Aventuras">Puerto Aventuras</button>
+                    <button type="button" class="chip-destino" data-destino="Akumal">Akumal</button>
+                    <button type="button" class="chip-destino" data-destino="Tulum">Tulum</button>
+                </div>
             </div>
         </div>
     </section>
 
-    <section id="flota">
-        <h2>Nuestra Flota</h2>
-        <p class="subtitulo-flota">Inventario de unidades recientes operando en la Riviera Maya</p>
-        <div class="grid-flota">
-            <div class="tarjeta-vehiculo">
-                <h4>Sedán Jetta</h4>
-                <p class="pax-badge"><i class="fas fa-user-friends"></i> 2 Pax</p>
-                <div class="img-flota-container"><img src="{{ url_for('static', filename='images/jetta.jpg') }}" alt="Sedán Jetta" loading="lazy"></div>
+    <!-- ======================================================== -->
+    <!-- PREGUNTAS FRECUENTES (ELIMINACIÓN DE OBJECIONES)         -->
+    <!-- ======================================================== -->
+    <section id="faq" class="seccion-faq">
+        <div class="container">
+            <div class="seccion-header">
+                <span class="seccion-etiqueta">Resolvemos tus dudas</span>
+                <h2>Preguntas Frecuentes</h2>
+                <p>Todo lo que necesitas saber para viajar tranquilo desde el primer momento.</p>
             </div>
-            <div class="tarjeta-vehiculo">
-                <h4>Toyota Sienna</h4>
-                <p class="pax-badge"><i class="fas fa-users"></i> 5 Pax</p>
-                <div class="img-flota-container"><img src="{{ url_for('static', filename='images/sienna.jpg') }}" alt="Toyota Sienna" loading="lazy"></div>
-            </div>
-            <div class="tarjeta-vehiculo">
-                <h4>Transporter VW</h4>
-                <p class="pax-badge"><i class="fas fa-users"></i> 7 Pax</p>
-                <div class="img-flota-container"><img src="{{ url_for('static', filename='images/transporter.jpg') }}" alt="Transporter VW" loading="lazy"></div>
-            </div>
-            <div class="tarjeta-vehiculo">
-                <h4>Toyota Hiace</h4>
-                <p class="pax-badge"><i class="fas fa-users"></i> 9 Pax</p>
-                <div class="img-flota-container"><img src="{{ url_for('static', filename='images/hiace.jpg') }}" alt="Toyota Hiace" loading="lazy"></div>
-            </div>
-            <div class="tarjeta-vehiculo">
-                <h4>Urvan Nissan</h4>
-                <p class="pax-badge"><i class="fas fa-users"></i> 10 Pax</p>
-                <div class="img-flota-container"><img src="{{ url_for('static', filename='images/urvan.jpg') }}" alt="Urvan Nissan" loading="lazy"></div>
-            </div>
-            <div class="tarjeta-vehiculo">
-                <h4>Hiace 2019</h4>
-                <p class="pax-badge"><i class="fas fa-users"></i> 12 Pax</p>
-                <div class="img-flota-container"><img src="{{ url_for('static', filename='images/hiace2019.jpg') }}" alt="Toyota Hiace 2019" loading="lazy"></div>
-            </div>
-            <div class="tarjeta-vehiculo">
-                <h4>Jac</h4>
-                <p class="pax-badge"><i class="fas fa-users"></i> 15 Pax</p>
-                <div class="img-flota-container"><img src="{{ url_for('static', filename='images/jac.jpg') }}" alt="Jac" loading="lazy"></div>
-            </div>
-            <div class="tarjeta-vehiculo">
-                <h4>Sprinter</h4>
-                <p class="pax-badge"><i class="fas fa-users"></i> 20 Pax</p>
-                <div class="img-flota-container"><img src="{{ url_for('static', filename='images/sprinter.jpg') }}" alt="Sprinter" loading="lazy"></div>
+
+            <div class="faq-lista">
+                <details class="faq-item">
+                    <summary>¿Qué sucede si mi vuelo se retrasa?</summary>
+                    <p>No te preocupes. Al compartirnos tu número de vuelo, monitoreamos tu llegada en tiempo real y ajustamos la hora de recolección sin cargos extra por retrasos de aerolínea.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>¿El servicio es privado o compartido con otros turistas?</summary>
+                    <p>Todos nuestros traslados son 100% privados. La unidad y el operador se asignan exclusivamente para ti y tus acompañantes, saliendo directo hacia tu destino sin paradas en otros hoteles.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>¿La cotización es por persona o por vehículo?</summary>
+                    <p>Nuestras tarifas se cotizan por vehículo completo según la capacidad que necesites, lo que resulta mucho más cómodo y económico para familias y grupos.</p>
+                </details>
+                <details class="faq-item">
+                    <summary>¿Qué métodos de pago aceptan?</summary>
+                    <p>Aceptamos efectivo en pesos mexicanos (MXN) o dólares (USD), transferencia bancaria y pago con tarjeta. Al confirmar por WhatsApp acordamos la opción más cómoda para ti.</p>
+                </details>
             </div>
         </div>
     </section>
 
-    <a href="https://wa.me/5219982156446?text=Hola,%20quiero%20información%20sobre%20un%20traslado" target="_blank" class="btn-flotante-whatsapp">
+    <!-- ======================================================== -->
+    <!-- LLAMADO A LA ACCIÓN DE CIERRE                            -->
+    <!-- ======================================================== -->
+    <section class="cta-final">
+        <div class="container">
+            <h2>¿Listo para aterrizar sin estrés?</h2>
+            <p>Asegura hoy tu unidad privada en Cancún y la Riviera Maya con atención directa y puntualidad garantizada.</p>
+            <div class="cta-final-botones">
+                <a href="#hero" class="btn-cta-dorado"><i class="fas fa-calendar-check"></i> Cotizar en el Formulario</a>
+                <a href="https://wa.me/5219982156446?text=Hola,%20quiero%20cotizar%20un%20traslado%20privado" target="_blank" rel="noopener noreferrer" class="btn-cta-whatsapp"><i class="fab fa-whatsapp"></i> Chatear por WhatsApp</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- PIE DE PÁGINA CON CIERRE DE MARCA Y CRÉDITO SOYMONROY    -->
+    <!-- ======================================================== -->
+    <footer id="contacto">
+        <div class="container">
+            <!-- ¿Por qué y para qué?: Repetimos el logotipo en cápsula luminosa al cierre de la página ("sándwich de marca") para consolidar autoridad y recordación. -->
+            <div class="footer-logo-wrap">
+                <div class="footer-logo-emblema">
+                    <img src="{{ url_for('static', filename='images/logo-transfers.png') }}" alt="Logotipo ART-TOURS TRANSFER" loading="lazy">
+                </div>
+                <h3>ART-TOURS TRANSFER</h3>
+            </div>
+
+            <div class="contacto-datos">
+                <span><i class="fab fa-whatsapp"></i> <a href="https://wa.me/5219982156446" target="_blank" rel="noopener noreferrer">(+52) 998 215 6446</a></span>
+                <span><i class="fas fa-envelope"></i> <a href="mailto:aztec360@msn.com">aztec360@msn.com</a></span>
+                <span><i class="fas fa-map-marker-alt"></i> Cancún y Riviera Maya, Q. Roo</span>
+            </div>
+
+            <div class="redes-sociales">
+                <a href="https://www.facebook.com/profile.php?id=100094865442979" target="_blank" rel="noopener noreferrer" class="icono-facebook">
+                    <i class="fab fa-facebook"></i> Síguenos en Facebook
+                </a>
+            </div>
+
+            <p class="copyright-texto">© 2026 ART-TOURS TRANSFER. Todos los derechos reservados.</p>
+
+            <!-- ¿Por qué y para qué?: Firma profesional discreta con enlace en nueva pestaña hacia tu marca personal soymonroy.com. -->
+            <p class="credito-autor">
+                Desarrollo y arquitectura web por
+                <a href="https://soymonroy.com" target="_blank" rel="noopener noreferrer">Alejandro Monroy · soymonroy.com</a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- ¿Por qué y para qué?: Botón flotante de WhatsApp siempre accesible durante la navegación. -->
+    <a href="https://wa.me/5219982156446?text=Hola,%20quiero%20información%20sobre%20un%20traslado" target="_blank" rel="noopener noreferrer" class="btn-flotante-whatsapp" aria-label="Contactar por WhatsApp">
         <i class="fab fa-whatsapp"></i>
     </a>
 
-    <section id="contacto">
-        <h3>Contacto Directo</h3>
-        <p>WhatsApp: (+52) 998 215 6446</p>
-        <p>Email: aztec360@msn.com</p>
-        <div class="redes-sociales">
-            <a href="https://www.facebook.com/profile.php?id=100094865442979" target="_blank" class="icono-facebook">
-                <i class="fab fa-facebook"></i> Síguenos en Facebook
-            </a>
-        </div>
-        <p>© 2026 ART-TOURS TRANSFER. Todos los derechos reservados.</p>
-        
-        <!-- ¿Por qué y para qué?: Firma de autoría discreta. Protege la marca del negocio pero asienta tu propiedad intelectual sobre el código. -->
-        <!-- Se aplicó opacidad (color: #555) y tamaño reducido para no competir con el Call to Action. -->
-        <p style="font-size: 11px; color: #555; margin-top: 20px; font-weight: 600;">Desarrollo web creado por Alejandro H.M. | Tel. 9987671050</p>
-    </section> 
-
+    <!-- ======================================================== -->
+    <!-- JAVASCRIPT DE INTERACCIÓN (VANILLA JS PURO)              -->
+    <!-- ======================================================== -->
     <script>
+        // ¿Por qué y para qué?: Capturamos referencias del DOM una sola vez para optimizar rendimiento en cada evento del usuario.
         const inputPasajeros = document.getElementById('pasajeros');
         const inputVehiculo = document.getElementById('vehiculo_asignado');
+        const inputFechaHora = document.getElementById('fecha_hora');
+        const selectOrigen = document.getElementById('origen');
+        const selectDestino = document.getElementById('destino');
+        const formularioReserva = document.getElementById('formulario-reserva');
 
+        // ¿Por qué y para qué?: Algoritmo de asignación de flota de 8 categorías basado en el número de pasajeros capturado.
         function asignarVehiculo() {
-            let pax = parseInt(inputPasajeros.value);
+            let pax = parseInt(inputPasajeros.value, 10);
             if (isNaN(pax) || pax < 1) pax = 1;
-            
+            if (pax > 20) pax = 20;
+
             let vehiculo = "";
             if (pax <= 2) vehiculo = "Sedán Jetta (2 pax)";
             else if (pax <= 5) vehiculo = "Toyota Sienna (5 pax)";
@@ -201,11 +564,103 @@
             else if (pax <= 12) vehiculo = "Hiace 2019 (12 pax)";
             else if (pax <= 15) vehiculo = "Jac (15 pax)";
             else vehiculo = "Sprinter (20 pax)";
-            
+
             inputVehiculo.value = vehiculo;
         }
 
+        // ¿Por qué y para qué?: Fijamos el mínimo permitido en el selector datetime-local a la fecha/hora actual del navegador para impedir reservas en el pasado.
+        function configurarFechaMinima() {
+            if (!inputFechaHora) return;
+            const ahora = new Date();
+            ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
+            inputFechaHora.min = ahora.toISOString().slice(0, 16);
+        }
+
+        // ¿Por qué y para qué?: Validamos en frontend que Origen y Destino sean distintos antes de disparar el POST hacia Flask.
+        if (formularioReserva) {
+            formularioReserva.addEventListener('submit', (evento) => {
+                if (selectOrigen.value && selectDestino.value && selectOrigen.value === selectDestino.value) {
+                    evento.preventDefault();
+                    alert('El Lugar de Inicio y el Destino Final no pueden ser el mismo. Por favor verifica tu ruta.');
+                    selectDestino.focus();
+                }
+            });
+        }
+
+        // ¿Por qué y para qué?: Inicializamos el desfile infinito clonando el grupo de 8 unidades para unir la unidad 8 con la 1 sin saltos.
+        (function inicializarDesfileFlota() {
+            const track = document.getElementById('carrusel-track');
+            const grupoOriginal = document.getElementById('grupo-flota-original');
+            const viewport = document.getElementById('carrusel-flota');
+            if (!track || !grupoOriginal || !viewport) return;
+
+            // ¿Por qué y para qué?: Clonamos en profundidad las 8 tarjetas y marcamos el clon como aria-hidden para accesibilidad limpia.
+            const grupoClonado = grupoOriginal.cloneNode(true);
+            grupoClonado.removeAttribute('id');
+            grupoClonado.setAttribute('aria-hidden', 'true');
+            track.appendChild(grupoClonado);
+
+            // ¿Por qué y para qué?: Delegación de eventos para que el botón "Cotizar esta unidad" responda en tarjetas originales y clonadas por igual.
+            track.addEventListener('click', (evento) => {
+                const boton = evento.target.closest('.btn-cotizar-unidad');
+                if (!boton) return;
+
+                const paxSeleccionado = boton.getAttribute('data-pax');
+                if (inputPasajeros && paxSeleccionado) {
+                    inputPasajeros.value = paxSeleccionado;
+                    asignarVehiculo();
+                }
+
+                if (formularioReserva) {
+                    formularioReserva.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+
+                // ¿Por qué y para qué?: Destello dorado temporal sobre el vehículo asignado para confirmar visualmente la selección al cliente.
+                if (inputVehiculo) {
+                    inputVehiculo.style.boxShadow = '0 0 0 4px rgba(245, 197, 66, 0.75)';
+                    setTimeout(() => { inputVehiculo.style.boxShadow = 'none'; }, 1400);
+                }
+            });
+
+            // ¿Por qué y para qué?: En celulares, pausamos temporalmente el desfile al tocar con el dedo y lo reanudamos automáticamente tras soltar o cancelar el toque.
+            let temporizadorReanudar = null;
+            const pausarTactil = () => {
+                clearTimeout(temporizadorReanudar);
+                viewport.classList.add('pausado');
+            };
+            const reanudarTactil = () => {
+                clearTimeout(temporizadorReanudar);
+                temporizadorReanudar = setTimeout(() => {
+                    viewport.classList.remove('pausado');
+                }, 1800);
+            };
+
+            viewport.addEventListener('touchstart', pausarTactil, { passive: true });
+            viewport.addEventListener('touchend', reanudarTactil, { passive: true });
+            viewport.addEventListener('touchcancel', reanudarTactil, { passive: true });
+        })();
+
+        // ¿Por qué y para qué?: Los chips de zonas frecuentes buscan coincidencia en el selector Destino y llevan al usuario directo al cotizador.
+        document.querySelectorAll('.chip-destino').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                const textoBuscado = (chip.getAttribute('data-destino') || '').toLowerCase();
+                if (selectDestino) {
+                    const opcionEncontrada = Array.from(selectDestino.options).find((opt) =>
+                        opt.value.toLowerCase().includes(textoBuscado)
+                    );
+                    if (opcionEncontrada) {
+                        selectDestino.value = opcionEncontrada.value;
+                    }
+                }
+                if (formularioReserva) {
+                    formularioReserva.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+        });
+
+        // ¿Por qué y para qué?: Ejecutamos la inicialización de flota sugerida y fecha mínima al cargar el documento.
         asignarVehiculo();
+        configurarFechaMinima();
         inputPasajeros.addEventListener('input', asignarVehiculo);
     </script>
 </body>
